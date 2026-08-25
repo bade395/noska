@@ -8,6 +8,7 @@
     <style>
         :root {
             --accent: #ff4b5c;
+            --accent-dark: #e63946;
             --bg-image: url('https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?q=80&w=1000'); 
         }
 
@@ -19,7 +20,6 @@
             scroll-behavior: smooth;
         }
 
-        /* الخلفية ثابتة وكاملة */
         .full-bg {
             position: fixed;
             top: 0; left: 0;
@@ -31,7 +31,6 @@
             z-index: -2;
         }
 
-        /* شاشة القفل زجاجية وشفافة */
         #lock-screen {
             position: fixed; inset: 0; 
             background: rgba(255, 255, 255, 0.1);
@@ -43,6 +42,11 @@
             text-align: center; padding: 40px; border-radius: 25px;
             background: rgba(255,255,255,0.9); border: 2px solid var(--accent);
             width: 85%; max-width: 400px;
+            animation: popIn 0.6s ease;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
         }
 
         #main-wrapper { display: none; background: transparent; }
@@ -57,6 +61,7 @@
             font-family: 'Dancing Script', cursive; 
             font-size: 3.5rem; color: var(--accent); 
             text-shadow: 2px 2px 10px rgba(255,255,255,0.8);
+            margin: 0;
         }
 
         .nav-menu { display: flex; gap: 10px; margin-top: 25px; flex-wrap: wrap; justify-content: center; }
@@ -64,30 +69,243 @@
             background: rgba(255, 255, 255, 0.7); color: var(--accent); border: 2px solid var(--accent);
             padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: bold;
             backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        .nav-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255,75,92,0.4);
         }
 
-        /* العداد */
         .counter-grid {
             display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%; max-width: 350px;
         }
         .glass-box {
             background: rgba(255, 255, 255, 0.6); padding: 20px; border-radius: 15px;
             border: 2px solid var(--accent); text-align: center; backdrop-filter: blur(5px);
+            transition: transform 0.3s ease;
         }
+        .glass-box:hover { transform: translateY(-5px); }
         .box-num { display: block; font-size: 2.2rem; font-weight: bold; color: var(--accent); }
 
-        /* معرض الصور: أبعاد حقيقية + فرشة رسم */
+        /* ===== المعرض الاحترافي الجديد ===== */
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        .gallery-title {
+            color: var(--accent);
+            font-size: 2rem;
+            background: rgba(255,255,255,0.85);
+            padding: 12px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--accent);
+            box-shadow: 0 8px 25px rgba(255,75,92,0.2);
+            margin-bottom: 15px;
+        }
+        .gallery-counter {
+            color: #555;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.7);
+            padding: 6px 18px;
+            border-radius: 20px;
+            display: inline-block;
+            backdrop-filter: blur(5px);
+        }
+        .gallery-counter span {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
         .gallery-container {
-            column-count: 2; column-gap: 15px; width: 100%; max-width: 900px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 1200px;
+            padding: 10px;
         }
+
         .photo-item {
-            display: inline-block; width: 100%; margin-bottom: 20px;
-            background: white; padding: 8px;
-            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
-            border: 2px solid #555; box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+            aspect-ratio: 1;
+            overflow: hidden;
+            border-radius: 18px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 0.6s forwards;
         }
-        .photo-item:nth-child(even) { border-radius: 15px 225px 15px 255px/255px 15px 225px 15px; }
-        .photo-item img { width: 100%; height: auto; display: block; border-radius: inherit; }
+
+        /* حجم مختلف لبعض الصور لجعلها أكثر ديناميكية */
+        .photo-item.featured {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease, filter 0.4s ease;
+            display: block;
+        }
+
+        .photo-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,75,92,0) 0%, rgba(255,75,92,0.5) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 1;
+            border-radius: inherit;
+        }
+
+        .photo-item::after {
+            content: '🔍';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 2.5rem;
+            background: rgba(255,255,255,0.95);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .photo-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(255,75,92,0.35);
+            z-index: 5;
+        }
+        .photo-item:hover img {
+            transform: scale(1.15);
+            filter: brightness(0.85);
+        }
+        .photo-item:hover::before { opacity: 1; }
+        .photo-item:hover::after { transform: translate(-50%, -50%) scale(1); }
+
+        .load-more-wrap {
+            margin-top: 30px;
+            text-align: center;
+        }
+        .load-more-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255,75,92,0.4);
+            transition: all 0.3s ease;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .load-more-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255,75,92,0.5);
+        }
+
+        /* ===== Lightbox ===== */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .lightbox.active { display: flex; }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 85vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .lightbox-content img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            object-fit: contain;
+        }
+
+        .lb-close, .lb-prev, .lb-next {
+            position: absolute;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lb-close:hover, .lb-prev:hover, .lb-next:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.1);
+        }
+        .lb-close { top: 20px; right: 20px; }
+        .lb-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+        .lb-next { right: 20px; top: 50%; transform: translateY(-50%); }
+        .lb-prev:hover, .lb-next:hover { transform: translateY(-50%) scale(1.1); }
+
+        .lb-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            font-weight: bold;
+        }
 
         .message-box {
             background: rgba(255, 255, 255, 0.8); padding: 30px; border-radius: 15px;
@@ -98,6 +316,16 @@
         #music-btn {
             position: fixed; top: 20px; left: 20px; z-index: 999;
             background: rgba(255,255,255,0.8); padding: 12px; border-radius: 50%; border: 2px solid var(--accent);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        #music-btn:hover { transform: scale(1.1); }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            .gallery-container { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+            .photo-item.featured { grid-column: span 2; grid-row: span 2; }
+            .lb-close, .lb-prev, .lb-next { width: 42px; height: 42px; font-size: 1.2rem; }
         }
     </style>
 </head>
@@ -108,7 +336,7 @@
     <div id="lock-screen">
         <div class="lock-box">
             <h2 style="color:var(--accent); font-family:'Amiri';">بديع & نوسكا</h2>
-            <input type="password" id="pass" placeholder="Password (1-9)" style="width:70%; padding:12px; margin:20px 0; border-radius:10px; text-align:center;">
+            <input type="password" id="pass" placeholder="Password (1-9)" style="width:70%; padding:12px; margin:20px 0; border-radius:10px; text-align:center; border:2px solid var(--accent);">
             <br>
             <button onclick="unlock()" style="background:var(--accent); color:#fff; border:none; padding:12px 40px; border-radius:12px; font-weight:bold; cursor:pointer;">دخول ✨</button>
         </div>
@@ -140,8 +368,16 @@
         </section>
 
         <section id="gallery-sec">
-            <h2 style="color:var(--accent); margin-bottom:30px; background:white; padding:10px; border-radius:10px;">أجمل اللحظات 📸</h2>
+            <div class="gallery-header">
+                <h2 class="gallery-title">أجمل اللحظات 📸</h2>
+                <div class="gallery-counter">
+                    عدد الصور: <span id="photo-count">0</span>
+                </div>
+            </div>
             <div class="gallery-container" id="gallery"></div>
+            <div class="load-more-wrap">
+                <button class="load-more-btn" id="load-more-btn" onclick="loadMore()">عرض المزيد ✨</button>
+            </div>
         </section>
 
         <section id="msg-sec">
@@ -155,11 +391,112 @@
         </section>
     </div>
 
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lb-close" onclick="closeLightbox()">✕</button>
+        <button class="lb-prev" onclick="changePhoto(-1)">❮</button>
+        <div class="lightbox-content">
+            <img id="lb-img" src="" alt="">
+        </div>
+        <button class="lb-next" onclick="changePhoto(1)">❯</button>
+        <div class="lb-counter"><span id="lb-current">1</span> / <span id="lb-total">0</span></div>
+    </div>
+
     <script>
         const PASS = "1-9";
         
-        // روابط صورك الشخصية الـ 9
-       const myImages = [
+        const myImages = [
+            // الصور الجديدة
+            "https://i.postimg.cc/RZt8sF4J/2025-09-30-23-35-IMG-6079.png",
+            "https://i.postimg.cc/3xG6SRY1/2025-10-07-23-11-IMG-6209.avif",
+            "https://i.postimg.cc/8zv3K5Nv/2025-10-19-04-30-IMG-6464.png",
+            "https://i.postimg.cc/fTppfX4q/2025-12-18-15-53-IMG-8939.jpg",
+            "https://i.postimg.cc/KvwwDLXC/2026-01-02-17-51-IMG-9420.jpg",
+            "https://i.postimg.cc/m2JJyMfg/2026-03-10-02-36-IMG-1273.jpg",
+            "https://i.postimg.cc/t46fSTp4/2026-03-25-23-17-IMG-1831.jpg",
+            "https://i.postimg.cc/52zG70bH/2026-04-11-01-32-IMG-2396.jpg",
+            "https://i.postimg.cc/YCFVn9Mg/2026-05-01-19-11-IMG-3119.jpg",
+            "https://i.postimg.cc/BnFyY645/2026-05-08-21-59-IMG-3449.jpg",
+            "https://i.postimg.cc/XqhHxMPk/2026-05-10-20-44-IMG-3498.avif",
+            "https://i.postimg.cc/Qtfn9KJ3/2026-05-10-20-48-IMG-3504.avif",
+            "https://i.postimg.cc/gJzT2HRc/2026-05-11-22-46-IMG-3548.jpg",
+            "https://i.postimg.cc/SKpPwhxt/2026-05-13-21-21-IMG-3607.jpg",
+            "https://i.postimg.cc/HLCNfgkf/2026-05-15-10-23-IMG-3661.jpg",
+            "https://i.postimg.cc/3wHqPTwH/2026-05-15-10-23-IMG-3662.jpg",
+            "https://i.postimg.cc/Twd43Jmh/2026-05-26-02-35-IMG-4089.jpg",
+            "https://i.postimg.cc/MT6FpmRm/2026-06-27-16-28-IMG-5556.jpg",
+            "https://i.postimg.cc/vBYNZt9L/2026-07-03-23-57-IMG-5752.jpg",
+            "https://i.postimg.cc/jjK8M4MG/2026-07-04-00-26-IMG-5759.png",
+            "https://i.postimg.cc/MGxs9m9L/2026-07-04-00-27-IMG-5760.png",
+            "https://i.postimg.cc/G2gqhwbn/2026-07-04-00-39-IMG-5767.png",
+            "https://i.postimg.cc/j2WvDgjt/2026-07-04-00-50-IMG-5769.png",
+            "https://i.postimg.cc/V6kK8LQH/2026-07-18-17-29-IMG-6400.jpg",
+            "https://i.postimg.cc/Y9CdHqKs/2026-07-18-17-31-IMG-6404.jpg",
+            "https://i.postimg.cc/VvS4JGNj/2026-07-18-17-35-IMG-6405.jpg",
+            "https://i.postimg.cc/RFpXV5vC/2026-07-18-17-35-IMG-6408.jpg",
+            "https://i.postimg.cc/zvLpytfW/2026-07-18-17-35-IMG-6409.jpg",
+            "https://i.postimg.cc/QCBSF4Mx/2026-07-25-23-54-IMG-6709.jpg",
+            "https://i.postimg.cc/x8kgXxdk/2026-07-25-23-54-IMG-6711.jpg",
+            "https://i.postimg.cc/nL010bjx/2026-07-26-02-46-IMG-6749.png",
+            "https://i.postimg.cc/zv97KCLF/2026-08-02-03-20-IMG-7010.jpg",
+            "https://i.postimg.cc/sxtm7YBJ/2026-08-02-03-20-IMG-7011.jpg",
+            "https://i.postimg.cc/brKgkxG4/2026-08-02-03-20-IMG-7012.jpg",
+            "https://i.postimg.cc/QNP0236H/2026-08-02-03-20-IMG-7013.jpg",
+            "https://i.postimg.cc/WpKXBv9F/2026-08-02-03-21-IMG-7014.jpg",
+            "https://i.postimg.cc/y65vMHfn/2026-08-02-03-21-IMG-7015.jpg",
+            "https://i.postimg.cc/2jJ2sDHK/2026-08-02-03-21-IMG-7016.jpg",
+            "https://i.postimg.cc/02wcxB3c/2026-08-02-03-21-IMG-7017.jpg",
+            "https://i.postimg.cc/dty4vxX5/2026-08-02-03-23-IMG-7020.jpg",
+            "https://i.postimg.cc/Jh1qN4h9/2026-08-02-03-24-IMG-7024.png",
+            "https://i.postimg.cc/ncD0ZPgJ/2026-08-02-03-25-IMG-7025.jpg",
+            "https://i.postimg.cc/FsLDmB8r/2026-08-02-03-25-IMG-7026.jpg",
+            "https://i.postimg.cc/131MzK1X/2026-08-02-03-25-IMG-7027.jpg",
+            "https://i.postimg.cc/0y1ZNC1M/2026-08-02-03-25-IMG-7028.jpg",
+            "https://i.postimg.cc/mrbwY2rm/2026-08-02-03-27-IMG-7029.jpg",
+            "https://i.postimg.cc/GpcQFhp7/2026-08-02-03-27-IMG-7030.jpg",
+            "https://i.postimg.cc/3wnZn54K/2026-08-02-03-27-IMG-7031.jpg",
+            "https://i.postimg.cc/HLBtBDcd/2026-08-02-03-27-IMG-7032.jpg",
+            "https://i.postimg.cc/JhPQPVDR/2026-08-02-03-29-IMG-7035.jpg",
+            "https://i.postimg.cc/0NcCcRMN/2026-08-02-03-29-IMG-7036.jpg",
+            "https://i.postimg.cc/NLq85QSh/CC49F38A-29B7-48DD-8126-04F0EFA4F399.jpg",
+            "https://i.postimg.cc/5tnmndYX/ff36acdd-f0dd-4d0b-a8c5-32a519cf93db.jpg",
+            "https://i.postimg.cc/rpQ9QX0g/IMG-5731.jpg",
+            "https://i.postimg.cc/1tXrdCw0/IMG-5733.jpg",
+            "https://i.postimg.cc/fy0jzVH9/IMG-5735.jpg",
+            "https://i.postimg.cc/Y90zPnYs/IMG-7766.jpg",
+            "https://i.postimg.cc/9M0Yk8y5/PHOTO-2025-11-09-00-25-57.jpg",
+            "https://i.postimg.cc/qRqxFby1/PHOTO-2025-11-09-00-25-57-3.jpg",
+            "https://i.postimg.cc/qRFxHsx5/PHOTO-2025-11-12-17-24-53.jpg",
+            "https://i.postimg.cc/B6zBfTBk/PHOTO-2025-11-29-15-44-47.jpg",
+            "https://i.postimg.cc/J0BcrsTs/PHOTO-2025-11-29-15-44-48.jpg",
+            "https://i.postimg.cc/zvRSzydB/PHOTO-2025-11-29-15-44-48-10.jpg",
+            "https://i.postimg.cc/W3ywcG7R/PHOTO-2025-11-29-15-44-48-2.jpg",
+            "https://i.postimg.cc/ydGyCmT7/PHOTO-2025-11-29-15-44-48-3.jpg",
+            "https://i.postimg.cc/MTLmJ7Yv/PHOTO-2025-11-29-15-44-48-6.jpg",
+            "https://i.postimg.cc/Y9PzB6xW/PHOTO-2025-11-29-15-44-48-9.jpg",
+            "https://i.postimg.cc/PNsbPdcb/PHOTO-2025-11-29-15-44-49.jpg",
+            "https://i.postimg.cc/prnYWm0j/PHOTO-2025-11-29-15-44-49-2.jpg",
+            "https://i.postimg.cc/zvRSzydS/PHOTO-2025-11-29-15-44-49-3.jpg",
+            "https://i.postimg.cc/8crBp7yy/PHOTO-2025-11-29-15-44-49-4.jpg",
+            "https://i.postimg.cc/J0BcrsTP/PHOTO-2025-11-29-15-44-49-7.jpg",
+            "https://i.postimg.cc/qqCXJNmD/PHOTO-2025-11-29-15-44-49-8.jpg",
+            "https://i.postimg.cc/hhW8fKw1/PHOTO-2025-11-29-15-44-50.jpg",
+            "https://i.postimg.cc/23RdVCJx/PHOTO-2025-11-29-15-44-50-7.jpg",
+            "https://i.postimg.cc/Z0tPCJgV/PHOTO-2025-11-29-15-44-51-2.jpg",
+            "https://i.postimg.cc/0rRGb93V/PHOTO-2025-11-29-15-44-51-5.jpg",
+            "https://i.postimg.cc/vDF7cGjC/PHOTO-2025-11-29-15-44-52-5.jpg",
+            "https://i.postimg.cc/8sQdjT32/PHOTO-2025-11-29-15-49-33-2.jpg",
+            "https://i.postimg.cc/3W5jd3V5/PHOTO-2025-11-29-15-49-33-5.jpg",
+            "https://i.postimg.cc/grFynGQP/PHOTO-2025-11-29-15-49-34.jpg",
+            "https://i.postimg.cc/z3ZwVq65/PHOTO-2025-11-29-16-05-26.jpg",
+            "https://i.postimg.cc/sfBtQKqM/PHOTO-2025-12-01-01-43-42-2.jpg",
+            "https://i.postimg.cc/KcKdkQwk/PHOTO-2025-12-01-01-43-42-3.jpg",
+            "https://i.postimg.cc/nVs6jTgD/PHOTO-2025-12-01-01-43-43.jpg",
+            "https://i.postimg.cc/QNBR9SwV/PHOTO-2025-12-01-01-43-43-8.jpg",
+            "https://i.postimg.cc/056LMZFS/PHOTO-2025-12-01-01-43-44.jpg",
+            "https://i.postimg.cc/sftbp7Cn/swrt-05.png",
+            "https://i.postimg.cc/KcdCnBhq/swrt-09.png",
+            // الصور القديمة
             "https://i.postimg.cc/cH6nnshY/IMG-5731.jpg", "https://i.postimg.cc/DzGQzQvd/IMG-5617.jpg",
             "https://i.postimg.cc/50qwBxF7/IMG-5733.jpg", "https://i.postimg.cc/fRtmH794/IMG-5734.avif",
             "https://i.postimg.cc/3x4mLjvr/IMG-5735.avif", "https://i.postimg.cc/prszSqCd/IMG-5738-(2).jpg",
@@ -194,6 +531,10 @@
             "https://i.postimg.cc/XvSDjYKS/Untitled-4.jpg", "https://i.postimg.cc/25Q9VNTB/Untitled-5.jpg"
         ];
 
+        const INITIAL_LOAD = 24;
+        const LOAD_MORE = 24;
+        let loadedCount = 0;
+
         function unlock() {
             if(document.getElementById('pass').value === PASS) {
                 document.getElementById('lock-screen').style.display = 'none';
@@ -202,20 +543,77 @@
                 const m = document.getElementById('bg-music');
                 m.play().catch(() => console.log("تحتاج لمسة"));
                 
-                loadImages();
+                document.getElementById('photo-count').textContent = myImages.length;
+                document.getElementById('lb-total').textContent = myImages.length;
+                loadMore();
             } else { alert("خطأ!"); }
         }
 
-        function loadImages() {
+        function loadMore() {
             const container = document.getElementById('gallery');
-            myImages.forEach(src => {
+            const end = Math.min(loadedCount + LOAD_MORE, myImages.length);
+            
+            for (let i = loadedCount; i < end; i++) {
                 const div = document.createElement('div');
                 div.className = 'photo-item';
-                div.innerHTML = `<img src="${src}" loading="lazy">`;
+                // جعل كل صورة رقم 5 featured (بحجم أكبر)
+                if (i % 7 === 3) div.classList.add('featured');
+                div.style.animationDelay = ((i - loadedCount) * 0.05) + 's';
+                div.innerHTML = `<img src="${myImages[i]}" loading="lazy" alt="صورة ${i+1}">`;
+                div.addEventListener('click', () => openLightbox(i));
                 container.appendChild(div);
-            });
+            }
+            
+            loadedCount = end;
+            
+            if (loadedCount >= myImages.length) {
+                document.getElementById('load-more-btn').style.display = 'none';
+            }
         }
 
+        // ===== Lightbox =====
+        let currentIndex = 0;
+
+        function openLightbox(index) {
+            currentIndex = index;
+            document.getElementById('lb-img').src = myImages[index];
+            document.getElementById('lb-current').textContent = index + 1;
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function changePhoto(dir) {
+            currentIndex = (currentIndex + dir + myImages.length) % myImages.length;
+            const img = document.getElementById('lb-img');
+            img.style.opacity = '0';
+            setTimeout(() => {
+                img.src = myImages[currentIndex];
+                document.getElementById('lb-current').textContent = currentIndex + 1;
+                img.style.opacity = '1';
+            }, 150);
+        }
+
+        // إغلاق عند الضغط على الخلفية
+        document.getElementById('lightbox').addEventListener('click', (e) => {
+            if (e.target.id === 'lightbox' || e.target.classList.contains('lightbox-content')) {
+                closeLightbox();
+            }
+        });
+
+        // التنقل بالكيبورد
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('lightbox').classList.contains('active')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') changePhoto(1);
+            if (e.key === 'ArrowRight') changePhoto(-1);
+        });
+
+        // ===== العداد =====
         const start = new Date(2025, 8, 1);
         setInterval(() => {
             const diff = Math.abs(new Date() - start);
